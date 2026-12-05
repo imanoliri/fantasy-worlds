@@ -409,8 +409,8 @@ def generate_worlds_index(reports, output_dir):
         # report_file: reports/MapName/MapName_report.html
         # map_file: reports/MapName/MapName_map.html
         
-        report_rel = os.path.relpath(report_file, output_dir)
-        map_rel = os.path.relpath(map_file, output_dir)
+        report_rel = os.path.relpath(report_file, output_dir).replace("\\", "/")
+        map_rel = os.path.relpath(map_file, output_dir).replace("\\", "/")
         
         links_html += f"""
         <div class="report-card">
@@ -422,7 +422,9 @@ def generate_worlds_index(reports, output_dir):
             </div>
         </div>"""
 
-    html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a1d29"><meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icons/icon-192.png">
     <title>Fantasy Worlds</title>
     <style>
         body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0 auto; padding: 40px; background: #f4f4f9; max-width: 800px; }}
@@ -440,6 +442,11 @@ def generate_worlds_index(reports, output_dir):
     <div class="reports-grid">
         {links_html}
     </div>
+    <script>
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {{
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {{}}));
+        }}
+    </script>
     </body></html>"""
     
     index_path = os.path.join(output_dir, 'index.html')
